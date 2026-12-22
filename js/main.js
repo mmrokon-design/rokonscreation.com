@@ -36,6 +36,15 @@ const reelBox = document.getElementById("reel");
 const cards = $$(".sc"), wins = $$(".win");
 const wide = matchMedia("(min-width: 900px)");
 let offTimer;
+
+/* The frame around "brands" opens again every time the hero comes back */
+const pick = document.querySelector(".pick");
+let boxShut = false;
+const boxMoves = () => pick.getAnimations({ subtree: true }).filter((a) => ["off", "on", "sweep", "show"].includes(a.animationName));
+const shutBox = () => { boxShut = true; boxMoves().forEach((a) => { a.pause(); a.currentTime = 0; }); };
+const openBox = () => { boxShut = false; boxMoves().forEach((a) => { a.currentTime = 950; a.play(); }); };
+if (pick && !calm) addEventListener("pageshow", (e) => { if (e.persisted && scrollY < innerHeight / 2) { shutBox(); openBox(); } });
+
 const onScroll = () => {
   const vh = innerHeight, y = scrollY;
   let theme = root.classList.contains("light") ? "light" : "dark";
@@ -51,6 +60,7 @@ const onScroll = () => {
     stage.style.opacity = 1 - out;
     stage.style.transform = `translateY(${-out * 12}vh) scale(${1 - out * .08})`;
     stage.style.visibility = out > .99 ? "hidden" : "";
+    if (out > .99 && !boxShut) shutBox(); else if (out < .5 && boxShut) openBox();
     field.morph = inHero ? part(p, .14, .62) : 0;
     field.zoom = inHero ? Math.pow(part(p, .72, 1.12), 1.4) : 0;
     field.dim = inHero ? 1 : .42;
@@ -100,6 +110,24 @@ if (morph) {
   if (!calm) { const run = (now) => { if (scrollY < innerHeight) show(now / 1500 + 2); requestAnimationFrame(run); }; requestAnimationFrame(run); }
 }
 
+/* Numbers count up each time they come into view */
+if (!calm) {
+  const nums = $$(".nums dd");
+  const count = new IntersectionObserver((items) => items.forEach(({ target: el, isIntersecting }) => {
+    const end = parseInt(el.dataset.n, 10), k = nums.indexOf(el);
+    cancelAnimationFrame(el.raf);
+    if (!isIntersecting) { el.firstElementChild.textContent = "0+"; return; }
+    const start = performance.now() + k * 150, long = 1900;
+    const step = (now) => {
+      const t = clamp((now - start) / long);
+      el.firstElementChild.textContent = Math.round(end * (1 - Math.pow(1 - t, 3))) + "+";
+      if (t < 1) el.raf = requestAnimationFrame(step);
+    };
+    el.raf = requestAnimationFrame(step);
+  }), { rootMargin: "0px 0px -12% 0px" });
+  nums.forEach((el) => count.observe(el));
+}
+
 /* Showreel */
 if (reelBox) {
   const scenes = $$(".scene", reelBox), segs = $$(".segs button", reelBox), cap = reelBox.querySelector(".cap"), play = reelBox.querySelector(".play");
@@ -137,7 +165,7 @@ if (reelBox) {
 /* Testimonials: slide on by themselves, stop while you point at them or pick one */
 const quotes = $$(".q"), tabs = $$(".dots button");
 if (tabs.length) {
-  const box = document.querySelector(".fb"), long = 7000;
+  const box = document.querySelector(".fb"), long = 4500;
   let i = 0, t = 0, last = 0, held = false, auto = !calm, visible = false;
   const pick = (n) => {
     tabs[i].style.setProperty("--p", 0); i = n; t = 0;
@@ -187,7 +215,8 @@ faqs.forEach((d) => d.querySelector("summary").addEventListener("click", (e) => 
 const form = document.querySelector(".form");
 if (form) form.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const button = form.querySelector("button"), note = form.querySelector(".note-f");
+  const button = form.querySelector("button"), note = form.querySelector(".note-f"), sent = document.getElementById("sent");
+  note.textContent = "";
   button.disabled = true;
   button.textContent = "Sending...";
   try {
@@ -196,8 +225,10 @@ if (form) form.addEventListener("submit", async (e) => {
     });
     const out = await r.json();
     if (!r.ok || String(out.success) !== "true") throw new Error(out.message);
+    const name = form.elements.name.value.trim().split(/\s+/)[0];
+    sent.querySelector("h2").textContent = name ? `Thank you, ${name}!` : "Thank you!";
     form.reset();
-    note.textContent = "Message sent. I'll reply within 48 hours.";
+    sent.showModal();
   } catch {
     const mail = form.action.split("/").pop();
     note.innerHTML = `Your message wasn't sent. Please email <a href="mailto:${mail}">${mail}</a> instead.`;
@@ -205,3 +236,5 @@ if (form) form.addEventListener("submit", async (e) => {
   button.disabled = false;
   button.textContent = "Send Message";
 });
+const sentBox = document.getElementById("sent");
+if (sentBox) sentBox.addEventListener("click", (e) => { if (e.target === sentBox || e.target.closest("button")) sentBox.close(); });
