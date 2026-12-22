@@ -5,7 +5,7 @@
 :root {
   --geist: Geist, system-ui, -apple-system, sans-serif; --small: "Plus Jakarta Sans", system-ui, sans-serif; --mono: "Geist Mono", ui-monospace, Menlo, monospace;
   --mute: color-mix(in srgb, var(--fg) 64%, transparent); --line: color-mix(in srgb, var(--fg) 15%, transparent);
-  --ease: cubic-bezier(.2, .8, .2, 1); --pad: clamp(18px, 3.2vw, 56px); --gap: clamp(110px, 15vw, 220px);
+  --brand: #0a4848; --ease: cubic-bezier(.2, .8, .2, 1); --pad: clamp(18px, 3.2vw, 56px); --gap: clamp(110px, 15vw, 220px);
   color-scheme: dark;
 }
 html { --fg: #fff; --card: #0b1414; background: #000; transition: --fg .7s ease, --card .7s ease; scroll-behavior: smooth; -webkit-text-size-adjust: 100% }
@@ -176,7 +176,7 @@ figcaption b { font-weight: 500; font-size: 20px; letter-spacing: -.03em } figca
 
 /* Testimonials: small cards that slide past one after another */
 .quotes { display: grid; max-width: 860px; margin: 14px auto 0; overflow: hidden; color: #0a0d0d }
-.q { grid-area: 1/1; display: grid; grid-template-columns: 132px 1fr; grid-template-rows: 1fr auto; column-gap: 36px; visibility: hidden; opacity: 0; transform: translateX(calc(var(--o, 1) * 60%)); transition: transform 1s var(--ease), opacity .6s, visibility 1s }
+.q { grid-area: 1/1; display: grid; grid-template-columns: 132px 1fr; grid-template-rows: 1fr auto; column-gap: 36px; visibility: hidden; opacity: 0; transform: translateX(calc(var(--o, 1) * 60%)); transition: transform .8s var(--ease), opacity .5s, visibility .8s }
 .q.on { visibility: visible; opacity: 1; transform: none }
 .who { grid-row: 1/3; align-self: start; aspect-ratio: 4/5; border-radius: 12px; overflow: hidden; background: #e6eae8 }
 .who img { width: 100%; height: 100%; object-fit: cover } .who .jpg { filter: grayscale(1) }
@@ -191,6 +191,8 @@ figcaption b { font-weight: 500; font-size: 20px; letter-spacing: -.03em } figca
 .nums { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; margin-top: clamp(60px, 7vw, 110px); border-top: 1px solid var(--line) }
 .nums div { display: grid; gap: 4px; padding: 30px 16px 0 } .nums div + div { border-left: 1px solid var(--line) }
 .nums dd { font-size: clamp(40px, 5vw, 76px); font-weight: 500; letter-spacing: -.055em; line-height: 1.1 }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.nums dd { font-variant-numeric: tabular-nums }
 .nums dt { font: 500 14px/22px var(--small); letter-spacing: 0; color: var(--mute) }
 
 /* Services */
@@ -224,12 +226,16 @@ figcaption b { font-weight: 500; font-size: 20px; letter-spacing: -.03em } figca
 .cta { padding-bottom: clamp(90px, 11vw, 160px) }
 .start { display: flex; align-items: center; justify-content: space-between; width: min(380px, 100%); margin-top: 48px; padding: 12px 12px 12px 24px; border: 1px solid var(--line); border-radius: 14px; font-size: 21px; font-weight: 500; letter-spacing: -.03em; transition: background .4s, border-color .4s, color .4s }
 .start img { width: 48px; height: 48px; border-radius: 50%; transition: scale .6s var(--ease) }
-.start:hover { background: #0a0d0d; color: #fff } .start:hover img { scale: 1.08 }
+.start:hover { background: var(--brand); border-color: var(--brand); color: #fff } .start:hover img { scale: 1.08 }
 footer { padding-bottom: 30px }
 footer .wrap > div { display: flex; justify-content: space-between; gap: 14px 28px; flex-wrap: wrap }
 .f-t { padding: 24px 0; border-top: 1px solid var(--line); font-size: clamp(18px, 1.8vw, 24px); letter-spacing: -.03em }
 .f-b { font: 500 14px/22px var(--small); letter-spacing: 0; color: var(--mute) } .f-b nav { display: flex; flex-wrap: wrap; gap: 8px 22px }
 footer a { transition: opacity .3s } footer a:hover { opacity: .55 }
+footer .wrap > .f-h { display: flex; justify-content: center; padding-top: 44px }
+.home { display: flex; align-items: center; gap: 10px; padding: 13px 22px 13px 18px; border: 1px solid var(--line); border-radius: 12px; font-size: 17px; font-weight: 500; letter-spacing: -.02em; transition: background .4s, border-color .4s, color .4s }
+footer .home:hover { opacity: 1; background: var(--brand); border-color: var(--brand); color: #fff }
+.home svg { width: 18px; height: 18px; fill: currentColor; rotate: -90deg; transition: translate .5s var(--ease) } .home:hover svg { translate: 0 -3px }
 
 /* Inner pages */
 .first { padding-top: clamp(140px, 17vh, 210px) }
@@ -254,6 +260,14 @@ footer a { transition: opacity .3s } footer a:hover { opacity: .55 }
 .sel { position: relative; display: block } .sel select { -webkit-appearance: none; appearance: none; cursor: pointer } .sel svg { position: absolute; right: 16px; top: 19px; width: 16px; height: 16px; fill: #fff; pointer-events: none }
 .form .btn[disabled] { opacity: .6; cursor: wait } .form .hp { position: absolute; left: -9999px; width: 1px !important }
 .note-f { text-align: center; font: 500 14px/22px var(--small); letter-spacing: 0; color: var(--mute) } .note-f:empty { display: none } .note-f a { text-decoration: underline }
+.sent { margin: auto; width: min(440px, calc(100vw - 36px)); border: 1px solid rgba(255, 255, 255, .14); border-radius: 18px; background: #071616; color: #fff; text-align: center }
+.sent > div { display: grid; justify-items: center; padding: 40px 32px 34px } .sent::backdrop { background: rgba(0, 0, 0, .66); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px) }
+.sent[open] { animation: pop .6s var(--ease) } .sent[open]::backdrop { animation: fade .4s ease } @keyframes pop { from { opacity: 0; transform: translateY(24px) scale(.95) } }
+.ok { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: var(--brand) }
+.ok svg { width: 34px; height: 34px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 22 }
+.sent[open] .ok svg { animation: draw .6s var(--ease) both .3s } @keyframes draw { from { stroke-dashoffset: 22 } }
+.sent h2 { margin-top: 24px; font-size: 32px; overflow-wrap: anywhere } .sent p { margin-top: 12px; font-size: 17px; color: rgba(255, 255, 255, .7); text-wrap: balance }
+.sent-b { display: flex; align-items: center; gap: 24px; margin-top: 28px }
 .nf { min-height: 80vh; min-height: 80svh; display: grid; place-items: center; padding-top: 0 } .nf .btn { margin-top: 36px }
 
 /* Appear on scroll */
